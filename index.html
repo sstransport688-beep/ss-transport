@@ -168,17 +168,18 @@
         .date-display { font-variant-numeric: tabular-nums; }
         .upload-section { margin-bottom: 15px; padding-bottom: 15px; border-bottom: 2px solid var(--inv-bg); }
 
-        /* Clean A4 layout during PDF export to prevent horizontal/vertical clipping */
-        .pdf-export-wrapper {
-            position: fixed;
-            left: 0;
-            top: 0;
-            width: 736px;
-            background: #ffffff;
-            z-index: -1;
-            pointer-events: none;
+        /* Clean A4 layout applied inside html2canvas clone at exact (0,0) coordinates */
+        html.pdf-export-mode,
+        body.pdf-export-mode {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 736px !important;
+            max-width: 736px !important;
+            background: #ffffff !important;
+            overflow: visible !important;
         }
-        .pdf-export-wrapper #invoicePreview {
+        body.pdf-export-mode #invoicePreview {
+            position: static !important;
             width: 736px !important;
             max-width: 736px !important;
             min-height: auto !important;
@@ -188,52 +189,62 @@
             border-radius: 0 !important;
             box-sizing: border-box !important;
         }
-        .pdf-export-wrapper .inv-info-grid {
+        body.pdf-export-mode .inv-info-grid {
             grid-template-columns: 1fr 1fr !important;
         }
-        .pdf-export-wrapper .signatory-section {
+        body.pdf-export-mode .signatory-section {
             flex-direction: row !important;
             justify-content: space-between !important;
             align-items: flex-end !important;
         }
-        .pdf-export-wrapper .table-wrapper {
+        body.pdf-export-mode .table-wrapper {
             overflow: visible !important;
             max-height: none !important;
             border: none !important;
             margin-top: 8px !important;
         }
-        .pdf-export-wrapper .inv-items-table {
+        body.pdf-export-mode .inv-items-table {
             width: 100% !important;
+            max-width: 100% !important;
             min-width: 0 !important;
             table-layout: fixed !important;
+            box-sizing: border-box !important;
         }
-        .pdf-export-wrapper .inv-items-table th,
-        .pdf-export-wrapper .inv-items-table td {
+        body.pdf-export-mode .inv-items-table th,
+        body.pdf-export-mode .inv-items-table td {
+            box-sizing: border-box !important;
             white-space: normal !important;
             word-wrap: break-word !important;
             overflow-wrap: break-word !important;
-            padding: 5px 6px !important;
-            font-size: 0.72rem !important;
+            padding: 5px 4px !important;
+            font-size: 0.68rem !important;
         }
-        .pdf-export-wrapper .inv-items-table th:nth-child(1),
-        .pdf-export-wrapper .inv-items-table td:nth-child(1) { width: 11%; }
-        .pdf-export-wrapper .inv-items-table th:nth-child(2),
-        .pdf-export-wrapper .inv-items-table td:nth-child(2) { width: 17%; }
-        .pdf-export-wrapper .inv-items-table th:nth-child(3),
-        .pdf-export-wrapper .inv-items-table td:nth-child(3) { width: 17%; }
-        .pdf-export-wrapper .inv-items-table th:nth-child(4),
-        .pdf-export-wrapper .inv-items-table td:nth-child(4) { width: 7%; }
-        .pdf-export-wrapper .inv-items-table th:nth-child(5),
-        .pdf-export-wrapper .inv-items-table td:nth-child(5) { width: 20%; }
-        .pdf-export-wrapper .inv-items-table th:nth-child(6),
-        .pdf-export-wrapper .inv-items-table td:nth-child(6) { width: 10%; }
-        .pdf-export-wrapper .inv-items-table th:nth-child(7),
-        .pdf-export-wrapper .inv-items-table td:nth-child(7) { width: 7%; }
-        .pdf-export-wrapper .inv-items-table th:nth-child(8),
-        .pdf-export-wrapper .inv-items-table td:nth-child(8) { width: 11%; }
+        body.pdf-export-mode .inv-items-table th:nth-child(1),
+        body.pdf-export-mode .inv-items-table td:nth-child(1) { width: 12%; }
+        body.pdf-export-mode .inv-items-table th:nth-child(2),
+        body.pdf-export-mode .inv-items-table td:nth-child(2) { width: 16%; }
+        body.pdf-export-mode .inv-items-table th:nth-child(3),
+        body.pdf-export-mode .inv-items-table td:nth-child(3) { width: 16%; }
+        body.pdf-export-mode .inv-items-table th:nth-child(4),
+        body.pdf-export-mode .inv-items-table td:nth-child(4) { width: 7%; }
+        body.pdf-export-mode .inv-items-table th:nth-child(5),
+        body.pdf-export-mode .inv-items-table td:nth-child(5) { width: 21%; }
+        body.pdf-export-mode .inv-items-table th:nth-child(6),
+        body.pdf-export-mode .inv-items-table td:nth-child(6) { width: 10%; }
+        body.pdf-export-mode .inv-items-table th:nth-child(7),
+        body.pdf-export-mode .inv-items-table td:nth-child(7) { width: 6%; }
+        body.pdf-export-mode .inv-items-table th:nth-child(8),
+        body.pdf-export-mode .inv-items-table td:nth-child(8) { width: 12%; }
 
         @media (max-width: 600px) {
-            body { padding: 10px; }
+            body { padding: 8px; }
+            h1 { font-size: 1.4rem; }
+            .panel { padding: 12px; border-radius: 8px; }
+            .inv-panel { padding: 12px; box-sizing: border-box; }
+            #invoicePreview { padding: 12px; min-height: auto; box-sizing: border-box; overflow-x: hidden; }
+            .inv-title { font-size: 1.25rem; letter-spacing: 1.5px; }
+            .inv-info-grid div, .contact-grid span, .bill-to span, .payment-section div { word-break: break-word; overflow-wrap: anywhere; }
+            .inv-form-grid input, .form-row input[type="text"], .form-row input[type="number"], .form-row select, .form-row .flatpickr-input { font-size: 16px; }
             .form-row { flex-direction: column; height: auto; align-items: stretch; margin-bottom: 12px; }
             .form-row label { width: 100%; text-align: left; margin-right: 0; line-height: normal; margin-bottom: 4px; }
             .form-row .input-container { height: 40px; width: 100%; }
@@ -244,12 +255,17 @@
             .filter-row, .import-row { flex-direction: column; align-items: stretch; gap: 6px; }
             .filter-row label, .import-row label { width: 100%; text-align: left; margin-right: 0; }
             .filter-row input[type="text"], .filter-row .flatpickr-input, .filter-row select, .filter-row input[type="file"], .import-row input[type="file"] { width: 100%; }
-            .table-wrapper { max-height: 450px; overflow-y: auto; border: 1px solid #ccc; }
-            table { min-width: 100%; }
-            th, td { white-space: normal; font-size: 0.9em; }
+            .table-wrapper { max-height: 450px; overflow-x: auto; overflow-y: auto; border: 1px solid #ccc; }
+            #invoicePreview .table-wrapper { max-height: none; border: none; }
+            #editorTable { min-width: 640px; }
+            #editorTable input { font-size: 14px !important; padding: 6px 4px !important; }
+            #soTable, #expTable { min-width: 720px; }
+            .inv-items-table { min-width: 520px; }
+            th, td { font-size: 0.85em; }
             .invoice-grid { grid-template-columns: 1fr; }
             .inv-form-grid { grid-template-columns: 1fr !important; }
-            .signatory-section { flex-direction: column; gap: 20px; align-items: center;}
+            .signatory-section { flex-direction: column; gap: 16px; align-items: flex-start; }
+            .signatory-right { align-self: center; }
         }
     </style>
 </head>
@@ -2057,39 +2073,42 @@
                         }
                     }
 
-                    const exportWrapper = document.createElement('div');
-                    exportWrapper.className = 'pdf-export-wrapper';
-                    const clonedInvoice = element.cloneNode(true);
-                    exportWrapper.appendChild(clonedInvoice);
-                    document.body.appendChild(exportWrapper);
+                    const opt = {
+                        margin: [0.3, 0.3, 0.3, 0.3],
+                        filename: `SINASTARINVOICE_${soNo}.pdf`,
+                        image: { type: 'jpeg', quality: 0.98 },
+                        html2canvas: {
+                            scale: 2,
+                            useCORS: true,
+                            allowTaint: true,
+                            logging: false,
+                            x: 0,
+                            y: 0,
+                            scrollX: 0,
+                            scrollY: 0,
+                            width: 736,
+                            windowWidth: 736,
+                            windowHeight: 1123,
+                            onclone: (clonedDoc) => {
+                                clonedDoc.documentElement.classList.add('pdf-export-mode');
+                                clonedDoc.body.classList.add('pdf-export-mode');
+                                const clonedInv = clonedDoc.getElementById('invoicePreview');
+                                if (clonedInv) {
+                                    clonedDoc.body.innerHTML = '';
+                                    clonedDoc.body.appendChild(clonedInv);
+                                }
+                            }
+                        },
+                        jsPDF: {
+                            unit: 'in',
+                            format: 'a4',
+                            orientation: 'portrait',
+                            compress: true
+                        },
+                        pagebreak: { mode: ['css', 'legacy'] }
+                    };
 
-                    try {
-                        const opt = {
-                            margin: [0.3, 0.3, 0.3, 0.3],
-                            filename: `SINASTARINVOICE_${soNo}.pdf`,
-                            image: { type: 'jpeg', quality: 0.98 },
-                            html2canvas: {
-                                scale: 2,
-                                useCORS: true,
-                                allowTaint: true,
-                                logging: false,
-                                scrollX: 0,
-                                scrollY: 0,
-                                windowWidth: 794
-                            },
-                            jsPDF: {
-                                unit: 'in',
-                                format: 'a4',
-                                orientation: 'portrait',
-                                compress: true
-                            },
-                            pagebreak: { mode: ['css', 'legacy'] }
-                        };
-
-                        await html2pdf().set(opt).from(clonedInvoice).save();
-                    } finally {
-                        exportWrapper.remove();
-                    }
+                    await html2pdf().set(opt).from(element).save();
 
                     recordGeneratedInvoiceNumber(soNo);
                     const invNoField = document.getElementById('invSalesOrderNo');
