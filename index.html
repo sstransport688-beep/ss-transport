@@ -170,12 +170,14 @@
 
         /* Clean A4 layout during PDF export to prevent horizontal/vertical clipping */
         .pdf-export-wrapper {
-            position: absolute;
+            position: fixed;
             left: 0;
             top: 0;
-            width: 736px;
+            width: 720px;
+            margin: 0;
+            padding: 0;
             background: #ffffff;
-            z-index: -1;
+            z-index: 9998;
             pointer-events: none;
         }
         .pdf-export-wrapper .inv-items-table tr,
@@ -186,8 +188,8 @@
             break-inside: avoid;
         }
         .pdf-export-wrapper #invoicePreview {
-            width: 736px !important;
-            max-width: 736px !important;
+            width: 720px !important;
+            max-width: 720px !important;
             min-height: auto !important;
             margin: 0 !important;
             padding: 16px !important;
@@ -2079,6 +2081,10 @@
                         }
                     }
 
+                    const savedScrollX = window.scrollX || window.pageXOffset || 0;
+                    const savedScrollY = window.scrollY || window.pageYOffset || 0;
+                    window.scrollTo(0, 0);
+
                     const exportWrapper = document.createElement('div');
                     exportWrapper.className = 'pdf-export-wrapper';
                     const clonedInvoice = element.cloneNode(true);
@@ -2086,6 +2092,7 @@
                     document.body.appendChild(exportWrapper);
 
                     try {
+                        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
                         const opt = {
                             margin: [0.3, 0.3, 0.3, 0.3],
                             filename: `SINASTARINVOICE_${soNo}.pdf`,
@@ -2095,12 +2102,9 @@
                                 useCORS: true,
                                 allowTaint: true,
                                 logging: false,
-                                x: 0,
-                                y: 0,
                                 scrollX: 0,
                                 scrollY: 0,
-                                width: 736,
-                                windowWidth: 794
+                                windowWidth: 736
                             },
                             jsPDF: {
                                 unit: 'in',
@@ -2114,6 +2118,7 @@
                         await html2pdf().set(opt).from(clonedInvoice).save();
                     } finally {
                         exportWrapper.remove();
+                        window.scrollTo(savedScrollX, savedScrollY);
                     }
 
                     recordGeneratedInvoiceNumber(soNo);
