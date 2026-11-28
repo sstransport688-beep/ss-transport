@@ -170,7 +170,7 @@
 
         /* Clean A4 layout during PDF export to prevent horizontal/vertical clipping */
         .pdf-export-wrapper {
-            position: fixed;
+            position: absolute;
             left: 0;
             top: 0;
             width: 720px;
@@ -2102,9 +2102,12 @@
                                 useCORS: true,
                                 allowTaint: true,
                                 logging: false,
+                                x: 0,
+                                y: 0,
                                 scrollX: 0,
                                 scrollY: 0,
-                                windowWidth: 736
+                                width: 720,
+                                windowWidth: 720
                             },
                             jsPDF: {
                                 unit: 'in',
