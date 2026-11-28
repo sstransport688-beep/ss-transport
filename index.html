@@ -575,26 +575,56 @@
             return prefix + String(nextNum).padStart(3,'0');
         }
 
-        function generateInvoiceNumber() {
+        function getInvoiceDateDDMMYYYY(isoDateStr = null) {
+            const dateVal = isoDateStr || (document.getElementById('input-date') ? document.getElementById('input-date').value : '');
+            if (dateVal && /^\d{4}-\d{2}-\d{2}$/.test(dateVal)) {
+                const [y, m, d] = dateVal.split('-');
+                return `${d}${m}${y}`;
+            }
             const now = new Date();
-            const year = String(now.getFullYear()).slice(-2);
-            const prefix = `SS-INV-`;
-            const existing = salesOrders.filter(o => o.invoiceNumber && o.invoiceNumber.startsWith(prefix))
-                                        .map(o => parseInt(o.invoiceNumber.replace(prefix, '').replace(year, ''),10)).filter(n => !isNaN(n));
-            const nextNum = existing.length ? Math.max(...existing) + 1 : 1;
-            return prefix + String(nextNum).padStart(4,'0') + year;
+            const day = String(now.getDate()).padStart(2, '0');
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const year = String(now.getFullYear());
+            return `${day}${month}${year}`;
         }
 
-        function generateNewInvoiceNumber() {
-            const now = new Date();
-            const year = String(now.getFullYear()).slice(-2);
-            const prefix = `SS-INV-`;
-            const existing = salesOrders
-                .filter(o => o.invoiceNumber && o.invoiceNumber.startsWith(prefix))
-                .map(o => parseInt(o.invoiceNumber.replace(prefix, '').replace(year, ''),10))
+        function getRecordedInvoiceNumbers() {
+            try {
+                const saved = JSON.parse(localStorage.getItem('ss_generated_invoices') || '[]');
+                return Array.isArray(saved) ? saved : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function recordGeneratedInvoiceNumber(invNo) {
+            if (!invNo || !/^INV\d{11,}$/.test(invNo)) return;
+            try {
+                const saved = getRecordedInvoiceNumbers();
+                if (!saved.includes(invNo)) {
+                    saved.push(invNo);
+                    localStorage.setItem('ss_generated_invoices', JSON.stringify(saved));
+                }
+            } catch (e) {}
+        }
+
+        function generateInvoiceNumber(isoDateStr = null) {
+            const ddmmyyyy = getInvoiceDateDDMMYYYY(isoDateStr);
+            const prefix = `INV${ddmmyyyy}`;
+            const allInvNumbers = [
+                ...salesOrders.map(o => o.invoiceNumber || ''),
+                ...getRecordedInvoiceNumbers()
+            ];
+            const existing = allInvNumbers
+                .filter(inv => inv && inv.startsWith(prefix))
+                .map(inv => parseInt(inv.slice(prefix.length), 10))
                 .filter(n => !isNaN(n));
             const nextNum = existing.length ? Math.max(...existing) + 1 : 1;
-            return prefix + String(nextNum).padStart(4,'0') + year;
+            return prefix + String(nextNum).padStart(3, '0');
+        }
+
+        function generateNewInvoiceNumber(isoDateStr = null) {
+            return generateInvoiceNumber(isoDateStr);
         }
 
         const INVOICE_DEFAULTS = { salesExecutive: 'LCT', paymentTerm: 'COD/Upon Job Delivered' };
@@ -794,11 +824,18 @@
         }
 
         function prepareNewInvoice() {
+            const invDateField = document.getElementById('input-date');
+            if (invDateField && !invDateField.value) {
+                const now = new Date();
+                invDateField.value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+                invDateField.dispatchEvent(new Event('input'));
+            }
+
             const invNoField = document.getElementById('invSalesOrderNo');
             invNoField.value = '';
             invNoField.readOnly = false;
 
-            const newInvNo = generateNewInvoiceNumber();
+            const newInvNo = generateNewInvoiceNumber(invDateField ? invDateField.value : null);
             invNoField.value = newInvNo;
 
             const salesExecField = document.querySelector('[data-target="prev-exec"]');
@@ -1828,6 +1865,13 @@
                             if (currLabel) currLabel.textContent = val || 'RM';
                         }
                     }
+                    if (e.target.id === 'input-date') {
+                        const invNoField = document.getElementById('invSalesOrderNo');
+                        if (invNoField && !invNoField.readOnly && /^INV\d{11,}$/.test(invNoField.value.trim())) {
+                            invNoField.value = generateNewInvoiceNumber(e.target.value);
+                            invNoField.dispatchEvent(new Event('input'));
+                        }
+                    }
                 });
             });
 
@@ -1864,7 +1908,7 @@
                         const itemsBodyEl = document.getElementById('itemsBody');
                         const rows = itemsBodyEl ? itemsBodyEl.querySelectorAll('tr') : [];
                         const createdOrders = [];
-                        const assignedInvoiceNo = soNo.startsWith('SS-INV-') ? soNo : generateInvoiceNumber();
+                        const assignedInvoiceNo = /^INV\d{11,}$/.test(soNo) ? soNo : generateInvoiceNumber(dateValue);
 
                         rows.forEach((row, index) => {
                             const from    = row.querySelector('.item-from')?.value.trim()    || '';
@@ -1930,6 +1974,14 @@
                     };
 
                     await html2pdf().set(opt).from(element).save();
+
+                    recordGeneratedInvoiceNumber(soNo);
+                    const invNoField = document.getElementById('invSalesOrderNo');
+                    if (invNoField && !invNoField.readOnly) {
+                        const invDateVal = document.getElementById('input-date')?.value || null;
+                        invNoField.value = generateNewInvoiceNumber(invDateVal);
+                        invNoField.dispatchEvent(new Event('input'));
+                    }
 
                     btn.innerHTML = '✅ PDF Exported!';
                     setTimeout(() => {
