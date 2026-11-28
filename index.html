@@ -204,6 +204,16 @@
             flex-direction: row !important;
             justify-content: space-between !important;
             align-items: flex-end !important;
+            margin-top: 12px !important;
+            padding-top: 6px !important;
+        }
+        .pdf-export-wrapper .signatory-right img {
+            max-width: 140px !important;
+            max-height: 110px !important;
+        }
+        .pdf-export-wrapper .inv-footer {
+            margin-top: 12px !important;
+            padding-top: 6px !important;
         }
         .pdf-export-wrapper .table-wrapper {
             overflow: visible !important;
@@ -2093,6 +2103,7 @@
 
                     try {
                         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                        const captureHeight = Math.ceil(clonedInvoice.scrollHeight);
                         const opt = {
                             margin: [0.3, 0.3, 0.3, 0.3],
                             filename: `SINASTARINVOICE_${soNo}.pdf`,
@@ -2107,7 +2118,9 @@
                                 scrollX: 0,
                                 scrollY: 0,
                                 width: 720,
-                                windowWidth: 720
+                                height: captureHeight,
+                                windowWidth: 720,
+                                windowHeight: captureHeight
                             },
                             jsPDF: {
                                 unit: 'in',
