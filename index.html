@@ -588,6 +588,7 @@
         }
 
         let isSaving = false;
+        let isLoading = false;
         function escapeHtml(val) {
             if (val === null || val === undefined) return '';
             return String(val)
@@ -694,6 +695,8 @@
         const INVOICE_DEFAULTS = { salesExecutive: 'LCT', paymentTerm: 'COD/Upon Job Delivered' };
 
         async function loadData(showSpinner = false) {
+            if (isLoading) return;
+            isLoading = true;
             if (showSpinner) showLoading();
             try {
                 const [salesRes, expRes, customRes] = await Promise.all([
@@ -750,6 +753,7 @@
             } catch (e) {
                 console.error('Load failed', e);
             } finally {
+                isLoading = false;
                 if (showSpinner) hideLoading();
             }
         }
@@ -1208,9 +1212,7 @@
                 return salesSortDesc ? -result : result;
             });
             document.getElementById('soSortArrow').textContent = salesSortDesc ? '▼' : '▲';
-            tbody.innerHTML = '';
-
-            sorted.forEach(order => {
+            const rowsHtml = sorted.map(order => {
                 const billingBadge = order.billing ? '<span class="billing-badge">Billing</span>' : '';
                 const isEditingThis = editingSalesId === order.id;
                 const paidCheckbox = `<input type="checkbox" class="paid-checkbox" ${order.paid ? 'checked' : ''} ${isEditingThis ? `onchange="togglePaidStatus(${order.id}, this.checked)"` : 'disabled'}>`;
@@ -1218,7 +1220,7 @@
                 const isPaid = order.paid || false;
                 const statusIcon = (isInvoiced || isPaid) ? '<span title="Invoiced/Paid" style="cursor:pointer;" onclick="alertIconClick(' + order.id + ')">✅</span>' : '<span title="Not Invoiced" style="color:#d35400; cursor:pointer;" onclick="alertIconClick(' + order.id + ')">⚠️</span>';
 
-                tbody.innerHTML += `<tr>
+                return `<tr>
                     <td><input type="checkbox" class="row-check" data-id="${order.id}"></td>
                     <td>${escapeHtml(displayDate(order.date))}</td>
                     <td>${escapeHtml(order.quotationNumber) || '-'}</td>
@@ -1238,7 +1240,8 @@
                         <button class="btn-danger" onclick="deleteSalesOrder(${order.id})">Delete</button>
                     </td>
                 </tr>`;
-            });
+            }).join('');
+            tbody.innerHTML = rowsHtml;
             document.getElementById('selectAllSales').checked = false;
 
             let totalGross = 0;
@@ -1346,15 +1349,12 @@
                 return expensesSortDesc ? -r : r;
             });
             document.getElementById('expSortArrow').textContent = expensesSortDesc ? '▼' : '▲';
-            tbody.innerHTML = '';
-            sorted.forEach(exp => {
-                tbody.innerHTML += `<tr>
+            tbody.innerHTML = sorted.map(exp => `<tr>
                     <td><input type="checkbox" class="row-check" data-id="${exp.id}"></td>
                     <td>${escapeHtml(exp.billNo)}</td><td>${escapeHtml(exp.coName)}</td><td>${escapeHtml(displayDate(exp.date))}</td>
                     <td>${escapeHtml(exp.description)}</td><td>${exp.amount.toFixed(2)}</td>
                     <td><button class="btn-edit" onclick="editExpense(${exp.id})">Edit</button><button class="btn-danger" onclick="deleteExpense(${exp.id})">Delete</button></td>
-                </tr>`;
-            });
+                </tr>`).join('');
             document.getElementById('selectAllExpenses').checked = false;
         }
 
@@ -1790,7 +1790,30 @@
         }
 
         async function refreshData() { await loadData(true); alert('Data refreshed!'); }
-        setInterval(async () => { try { if (!editingSalesId && !editingExpenseId && !isSaving) await loadData(false); } catch(e) {} }, 10000);
+        function isUserActivelyTyping() {
+            const active = document.activeElement;
+            if (!active) return false;
+            const tag = active.tagName;
+            return tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA';
+        }
+
+        setInterval(async () => {
+            try {
+                const onInvoiceTab = document.getElementById('invoicePanel')?.classList.contains('active');
+                if (
+                    document.hidden ||
+                    onInvoiceTab ||
+                    isUserActivelyTyping() ||
+                    editingSalesId ||
+                    editingExpenseId ||
+                    isSaving ||
+                    isLoading
+                ) {
+                    return;
+                }
+                await loadData(false);
+            } catch (e) {}
+        }, 30000);
 
         // ================== INVOICE ITEMS TABLE LOGIC ==================
         function initItemsTable() {
@@ -1917,16 +1940,33 @@
         }
 
         function setupInvoiceSync() {
-            document.querySelectorAll('.sync-input').forEach(input => {
-                input.addEventListener('input', (e) => {
-                    const targetEl = document.getElementById(e.target.dataset.target);
+            const pendingSyncTargets = new Map();
+            let syncRafId = null;
+
+            const flushInvoiceSync = () => {
+                syncRafId = null;
+                pendingSyncTargets.forEach((input, targetId) => {
+                    const targetEl = document.getElementById(targetId);
                     if (targetEl) {
-                        let val = e.target.value;
-                        if (e.target.classList.contains('date-input')) val = displayDate(val);
+                        let val = input.value;
+                        if (input.classList.contains('date-input')) val = displayDate(val);
                         targetEl.textContent = val || '-';
-                        if (e.target.dataset.target === 'prev-curr') {
+                        if (targetId === 'prev-curr') {
                             const currLabel = document.getElementById('prev-curr-label');
                             if (currLabel) currLabel.textContent = val || 'RM';
+                        }
+                    }
+                });
+                pendingSyncTargets.clear();
+            };
+
+            document.querySelectorAll('.sync-input').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    const targetId = e.target.dataset.target;
+                    if (targetId) {
+                        pendingSyncTargets.set(targetId, e.target);
+                        if (!syncRafId) {
+                            syncRafId = requestAnimationFrame(flushInvoiceSync);
                         }
                     }
                     if (e.target.id === 'input-date') {
