@@ -170,13 +170,20 @@
 
         /* Clean A4 layout during PDF export to prevent horizontal/vertical clipping */
         .pdf-export-wrapper {
-            position: fixed;
+            position: absolute;
             left: 0;
             top: 0;
             width: 736px;
             background: #ffffff;
             z-index: -1;
             pointer-events: none;
+        }
+        .pdf-export-wrapper .inv-items-table tr,
+        .pdf-export-wrapper .grand-total,
+        .pdf-export-wrapper .payment-section,
+        .pdf-export-wrapper .signatory-section {
+            page-break-inside: avoid;
+            break-inside: avoid;
         }
         .pdf-export-wrapper #invoicePreview {
             width: 736px !important;
@@ -2088,8 +2095,11 @@
                                 useCORS: true,
                                 allowTaint: true,
                                 logging: false,
+                                x: 0,
+                                y: 0,
                                 scrollX: 0,
                                 scrollY: 0,
+                                width: 736,
                                 windowWidth: 794
                             },
                             jsPDF: {
