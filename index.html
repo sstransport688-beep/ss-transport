@@ -180,14 +180,14 @@
             z-index: 9998;
             pointer-events: none;
         }
-        .pdf-export-wrapper .inv-items-table tr,
-        .pdf-export-wrapper .grand-total,
-        .pdf-export-wrapper .payment-section,
-        .pdf-export-wrapper .signatory-section {
+        .pdf-mode .inv-items-table tr,
+        .pdf-mode .grand-total,
+        .pdf-mode .payment-section,
+        .pdf-mode .signatory-section {
             page-break-inside: avoid;
             break-inside: avoid;
         }
-        .pdf-export-wrapper #invoicePreview {
+        #invoicePreview.pdf-mode {
             width: 720px !important;
             max-width: 720px !important;
             min-height: auto !important;
@@ -197,39 +197,39 @@
             border-radius: 0 !important;
             box-sizing: border-box !important;
         }
-        .pdf-export-wrapper .inv-info-grid {
+        .pdf-mode .inv-info-grid {
             grid-template-columns: 1fr 1fr !important;
         }
-        .pdf-export-wrapper .signatory-section {
+        .pdf-mode .signatory-section {
             flex-direction: row !important;
             justify-content: space-between !important;
             align-items: flex-end !important;
             margin-top: 12px !important;
             padding-top: 6px !important;
         }
-        .pdf-export-wrapper .signatory-right img {
+        .pdf-mode .signatory-right img {
             max-width: 140px !important;
             max-height: 110px !important;
         }
-        .pdf-export-wrapper .inv-footer {
+        .pdf-mode .inv-footer {
             margin-top: 12px !important;
             padding-top: 6px !important;
         }
-        .pdf-export-wrapper .table-wrapper {
+        .pdf-mode .table-wrapper {
             overflow: visible !important;
             max-height: none !important;
             border: none !important;
             margin-top: 8px !important;
         }
-        .pdf-export-wrapper .inv-items-table {
+        .pdf-mode .inv-items-table {
             width: 100% !important;
             max-width: 100% !important;
             min-width: 0 !important;
             table-layout: fixed !important;
             box-sizing: border-box !important;
         }
-        .pdf-export-wrapper .inv-items-table th,
-        .pdf-export-wrapper .inv-items-table td {
+        .pdf-mode .inv-items-table th,
+        .pdf-mode .inv-items-table td {
             box-sizing: border-box !important;
             white-space: normal !important;
             word-wrap: break-word !important;
@@ -237,22 +237,22 @@
             padding: 5px 4px !important;
             font-size: 0.68rem !important;
         }
-        .pdf-export-wrapper .inv-items-table th:nth-child(1),
-        .pdf-export-wrapper .inv-items-table td:nth-child(1) { width: 12%; }
-        .pdf-export-wrapper .inv-items-table th:nth-child(2),
-        .pdf-export-wrapper .inv-items-table td:nth-child(2) { width: 16%; }
-        .pdf-export-wrapper .inv-items-table th:nth-child(3),
-        .pdf-export-wrapper .inv-items-table td:nth-child(3) { width: 16%; }
-        .pdf-export-wrapper .inv-items-table th:nth-child(4),
-        .pdf-export-wrapper .inv-items-table td:nth-child(4) { width: 7%; }
-        .pdf-export-wrapper .inv-items-table th:nth-child(5),
-        .pdf-export-wrapper .inv-items-table td:nth-child(5) { width: 21%; }
-        .pdf-export-wrapper .inv-items-table th:nth-child(6),
-        .pdf-export-wrapper .inv-items-table td:nth-child(6) { width: 10%; }
-        .pdf-export-wrapper .inv-items-table th:nth-child(7),
-        .pdf-export-wrapper .inv-items-table td:nth-child(7) { width: 6%; }
-        .pdf-export-wrapper .inv-items-table th:nth-child(8),
-        .pdf-export-wrapper .inv-items-table td:nth-child(8) { width: 12%; }
+        .pdf-mode .inv-items-table th:nth-child(1),
+        .pdf-mode .inv-items-table td:nth-child(1) { width: 12%; }
+        .pdf-mode .inv-items-table th:nth-child(2),
+        .pdf-mode .inv-items-table td:nth-child(2) { width: 16%; }
+        .pdf-mode .inv-items-table th:nth-child(3),
+        .pdf-mode .inv-items-table td:nth-child(3) { width: 16%; }
+        .pdf-mode .inv-items-table th:nth-child(4),
+        .pdf-mode .inv-items-table td:nth-child(4) { width: 7%; }
+        .pdf-mode .inv-items-table th:nth-child(5),
+        .pdf-mode .inv-items-table td:nth-child(5) { width: 21%; }
+        .pdf-mode .inv-items-table th:nth-child(6),
+        .pdf-mode .inv-items-table td:nth-child(6) { width: 10%; }
+        .pdf-mode .inv-items-table th:nth-child(7),
+        .pdf-mode .inv-items-table td:nth-child(7) { width: 6%; }
+        .pdf-mode .inv-items-table th:nth-child(8),
+        .pdf-mode .inv-items-table td:nth-child(8) { width: 12%; }
 
         @media (max-width: 600px) {
             body { padding: 8px; }
@@ -2098,6 +2098,7 @@
                     const exportWrapper = document.createElement('div');
                     exportWrapper.className = 'pdf-export-wrapper';
                     const clonedInvoice = element.cloneNode(true);
+                    clonedInvoice.classList.add('pdf-mode'); // html2pdf re-clones this node, so export styles must hang off the node itself, not the wrapper
 
                     // Inline loaded images (logo.png & stamp.png) via canvas data URLs so cloned nodes always render them reliably
                     const origImgs = Array.from(element.querySelectorAll('img'));
