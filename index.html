@@ -2098,6 +2098,26 @@
                     const exportWrapper = document.createElement('div');
                     exportWrapper.className = 'pdf-export-wrapper';
                     const clonedInvoice = element.cloneNode(true);
+
+                    // Inline loaded images (logo.png & stamp.png) via canvas data URLs so cloned nodes always render them reliably
+                    const origImgs = Array.from(element.querySelectorAll('img'));
+                    const clonedImgs = Array.from(clonedInvoice.querySelectorAll('img'));
+                    clonedImgs.forEach((cImg, idx) => {
+                        const oImg = origImgs[idx];
+                        if (oImg && oImg.complete && oImg.naturalWidth > 0 && oImg.naturalHeight > 0) {
+                            try {
+                                const cvs = document.createElement('canvas');
+                                cvs.width = oImg.naturalWidth;
+                                cvs.height = oImg.naturalHeight;
+                                const ctx = cvs.getContext('2d');
+                                ctx.drawImage(oImg, 0, 0);
+                                cImg.src = cvs.toDataURL('image/png');
+                                cImg.style.width = 'auto';
+                                cImg.style.height = 'auto';
+                            } catch (imgErr) {}
+                        }
+                    });
+
                     exportWrapper.appendChild(clonedInvoice);
                     document.body.appendChild(exportWrapper);
 
@@ -2105,11 +2125,7 @@
                         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
                         const imgs = Array.from(clonedInvoice.querySelectorAll('img'));
                         await Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => { img.onload = res; img.onerror = res; })));
-                        const captureHeight = Math.max(
-                            Math.ceil(clonedInvoice.scrollHeight),
-                            Math.ceil(clonedInvoice.offsetHeight),
-                            Math.ceil(clonedInvoice.getBoundingClientRect().height)
-                        ) + 40;
+
                         const opt = {
                             margin: [0.3, 0.3, 0.3, 0.3],
                             filename: `SINASTARINVOICE_${soNo}.pdf`,
@@ -2124,9 +2140,7 @@
                                 scrollX: 0,
                                 scrollY: 0,
                                 width: 720,
-                                height: captureHeight,
-                                windowWidth: 720,
-                                windowHeight: Math.max(captureHeight + 200, window.innerHeight || 0, 1400)
+                                windowWidth: 720
                             },
                             jsPDF: {
                                 unit: 'in',
@@ -2134,7 +2148,7 @@
                                 orientation: 'portrait',
                                 compress: true
                             },
-                            pagebreak: { mode: ['css', 'legacy'] }
+                            pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
                         };
 
                         await html2pdf().set(opt).from(clonedInvoice).save();
